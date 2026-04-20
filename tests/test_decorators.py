@@ -759,6 +759,12 @@ def test_decorator_error_handling():
                 return item
             raise ValidationError("postloadmsg1", "foo")
 
+        @post_load()
+        def post_load_error3(self, item, **kwargs):
+            if item["foo"] != 9:
+                return item
+            raise ValidationError("postloadmsg1")
+
     def make_item(foo, bar):
         data = schema.load({"foo": foo, "bar": bar})
         assert data is not None
@@ -802,6 +808,18 @@ def test_decorator_error_handling():
     with pytest.raises(ValidationError) as excinfo:
         schema.load({"foo": 8, "bar": 1})
     errors = excinfo.value.messages
+    assert len(errors) == 1
+    assert "_schema" in errors
+    assert len(errors["_schema"]) == 1
+    assert errors["_schema"][0] == "preloadmsg1"
+    with pytest.raises(ValidationError) as excinfo:
+        schema.load({"foo": 9, "bar": 1})
+    errors = excinfo.value.messages
+    assert len(errors) == 1
+    assert "_schema" in errors
+    assert len(errors["_schema"]) == 1
+    assert errors["_schema"][0] == "postloadmsg1"
+    errors = schema.validate({"foo": 8, "bar": 1})
     assert len(errors) == 1
     assert "_schema" in errors
     assert len(errors["_schema"]) == 1
