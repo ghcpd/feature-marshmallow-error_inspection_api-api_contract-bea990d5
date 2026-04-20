@@ -44,8 +44,8 @@ class ValidationError(MarshmallowError):
 
     def normalized_messages(self):
         # When field_name is SCHEMA and messages are already in a structured
-        # format (dict or list), return them directly without wrapping
-        if self.field_name == SCHEMA and isinstance(self.messages, (dict, list)):
+        # dict format, return them directly without wrapping
+        if self.field_name == SCHEMA and isinstance(self.messages, dict):
             return self.messages
         return {self.field_name: self.messages}
 
