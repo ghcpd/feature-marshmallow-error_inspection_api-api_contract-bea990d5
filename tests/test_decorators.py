@@ -836,6 +836,17 @@ def test_decorator_error_handling_with_load_dict_error(decorator):
     schema.dump(object())
 
 
+def test_pre_load_error_handling_with_validate():
+    class ExampleSchema(Schema):
+        foo = fields.Int()
+
+        @pre_load
+        def raise_value_error(self, item, **kwargs):
+            raise ValidationError("error")
+
+    assert ExampleSchema().validate({"foo": 42}) == {"_schema": ["error"]}
+
+
 @pytest.mark.parametrize("decorator", [pre_dump, post_dump])
 def test_decorator_error_handling_with_dump(decorator):
     class ExampleSchema(Schema):

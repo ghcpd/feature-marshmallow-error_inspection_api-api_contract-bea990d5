@@ -43,9 +43,9 @@ class ValidationError(MarshmallowError):
         super().__init__(message)
 
     def normalized_messages(self):
-        # When field_name is SCHEMA and messages are already in a structured
-        # format (dict or list), return them directly without wrapping
-        if self.field_name == SCHEMA and isinstance(self.messages, (dict, list)):
+        # Keep top-level field mappings intact, but wrap schema-level lists
+        # under the "_schema" key for backwards-compatible error shapes.
+        if self.field_name == SCHEMA and isinstance(self.messages, dict):
             return self.messages
         return {self.field_name: self.messages}
 
