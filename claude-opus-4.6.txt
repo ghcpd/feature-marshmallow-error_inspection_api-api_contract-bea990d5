@@ -1,0 +1,853 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `4a6e977a-24e4-46f3-bc33-6fb4c307dea6`  
+> - **Started:** 4/20/2026, 7:23:55 AM  
+> - **Duration:** 1m 21s  
+> - **Exported:** 4/20/2026, 7:25:16 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_c4a97104.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_c4a97104.txt.**
+
+/tmp/prompt_c4a97104.txt
+
+<details>
+<summary>74 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: marshmallow-code/marshmallow
+7. - Local repo: /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo  (read & edit files here)
+8. - Docker container: bugbash-f026d3d2  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Schema-level errors from pre_load / post_load hooks come back as a list instead of a dict
+12. 
+13. After upgrading marshmallow to the latest version, my application's error handling is completely broken for schema-level validation.
+14. 
+15. I have several schemas that use `@pre_load` and `@post_load` hooks to do some extra checks before and after loading data. When one of those hooks raises a `ValidationError` with a simple string message, I used to get back a nice dictionary like `{"_schema": ["my error"]}` when I caught the error. Now I'm just getting a bare list like `["my error"]`.
+16. 
+17. This is causing crashes all over the place because my error-rendering code iterates over `err.messages.items()` to display field-by-field errors to the user. Since `.messages` is now a list instead of a dict, calling `.items()` on it throws an `AttributeError`.
+18. 
+19. Here's roughly what I'm doing:
+20. 
+21. ```python
+22. from marshmallow import Schema, fields, pre_load, ValidationError
+23. 
+24. class MySchema(Schema):
+25.     name = fields.Str(required=True)
+26. 
+27.     @pre_load
+28.     def check_input(self, data, **kwargs):
+29.         if data.get("blocked"):
+30.             raise ValidationError("This input is blocked")
+31.         return data
+32. 
+33. schema = MySchema()
+34. try:
+35.     schema.load({"blocked": True, "name": "test"})
+36. except ValidationError as err:
+37.     print(type(err.messages))  # used to be <class 'dict'>, now <class 'list'>
+38.     print(err.messages)        # used to be {'_schema': ['This input is blocked']}
+39.                                # now it's just ['This input is blocked']
+40. ```
+41. 
+42. The `validate()` method also seems affected — it used to return a dict but now returns a list in the same scenario.
+43. 
+44. I've tried downgrading Python from 3.12 to 3.11 thinking it might be a compatibility thing, but the problem persists. Could this be related to some dependency update or maybe a change in how errors get serialized internally? My project pins marshmallow and I only updated it, nothing else changed.
+45. 
+46. This is blocking our deployment because our API error responses all assume validation errors are dicts and we render them as JSON objects to the client. Getting a list instead causes our response formatting to break.
+47. 
+48. ## Setup (if needed)
+49. ```bash
+50. docker exec bugbash-f026d3d2 bash -c "cd /repo && pip install -e '.[dev]'"
+51. ```
+52. 
+53. ## Testing
+54. Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo are immediately visible
+55. in the container. No sync step is needed.
+56. ```bash
+57. docker exec bugbash-f026d3d2 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::test_decorator_error_handling -xvs"
+58. ```
+59. 
+60. ## Workflow
+61. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo.
+62.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+63. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+64. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo.
+65. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+66.    docker exec bugbash-f026d3d2 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::test_decorator_error_handling -xvs"
+67. 5. **Iterate** until all tests pass.
+68. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo && git diff` to output the final patch.
+69. 
+70. IMPORTANT:
+71. - Only modify files necessary to fix the bug.
+72. - Do NOT refactor or change unrelated code.
+73. - Ensure ALL existing tests still pass.
+74.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src
+
+```
+marshmallow
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow
+
+<details>
+<summary>14 lines</summary>
+
+```
+__init__.py
+class_registry.py
+constants.py
+decorators.py
+error_store.py
+exceptions.py
+experimental
+fields.py
+orderedset.py
+py.typed
+schema.py
+types.py
+utils.py
+validate.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py (lines 1-80)
+
+<details>
+<summary>80 lines</summary>
+
+```
+1. """The `Schema <marshmallow.Schema>` class, including its metaclass and options (`class Meta <marshmallow.Schema.Meta>`)."""
+2. 
+3. # ruff: noqa: SLF001
+4. from __future__ import annotations
+5. 
+6. import copy
+7. import datetime as dt
+8. import decimal
+9. import functools
+10. import inspect
+11. import ipaddress
+12. import json
+13. import operator
+14. import typing
+15. import uuid
+16. from abc import ABCMeta
+17. from collections import defaultdict
+18. from collections.abc import Mapping, Sequence
+19. from itertools import zip_longest
+20. 
+21. from marshmallow import class_registry, types
+22. from marshmallow import fields as ma_fields
+23. from marshmallow.constants import EXCLUDE, INCLUDE, RAISE, missing
+24. from marshmallow.decorators import (
+25.     POST_DUMP,
+26.     POST_LOAD,
+27.     PRE_DUMP,
+28.     PRE_LOAD,
+29.     VALIDATES,
+30.     VALIDATES_SCHEMA,
+31. )
+32. from marshmallow.error_store import ErrorStore
+33. from marshmallow.exceptions import SCHEMA, StringNotCollectionError, ValidationError
+34. from marshmallow.orderedset import OrderedSet
+35. from marshmallow.utils import (
+36.     get_value,
+37.     is_collection,
+38.     is_sequence_but_not_string,
+39.     set_value,
+40. )
+41. 
+42. if typing.TYPE_CHECKING:
+43.     from marshmallow.fields import Field
+44. 
+45. 
+46. def _get_fields(attrs) -> list[tuple[str, Field]]:
+47.     """Get fields from a class
+48. 
+49.     :param attrs: Mapping of class attributes
+50.     """
+51.     ret = []
+52.     for field_name, field_value in attrs.items():
+53.         if isinstance(field_value, type) and issubclass(field_value, ma_fields.Field):
+54.             raise TypeError(
+55.                 f'Field for "{field_name}" must be declared as a '
+56.                 "Field instance, not a class. "
+57.                 f'Did you mean "fields.{field_value.__name__}()"?'
+58.             )
+59.         if isinstance(field_value, ma_fields.Field):
+60.             ret.append((field_name, field_value))
+61.     return ret
+62. 
+63. 
+64. # This function allows Schemas to inherit from non-Schema classes and ensures
+65. #   inheritance according to the MRO
+66. def _get_fields_by_mro(klass: SchemaMeta):
+67.     """Collect fields from a class, following its method resolution order. The
+68.     class itself is excluded from the search; only its parents are checked. Get
+69.     fields from ``_declared_fields`` if available, else use ``__dict__``.
+70. 
+71.     :param klass: Class whose fields to retrieve
+72.     """
+73.     mro = inspect.getmro(klass)
+74.     # Combine fields from all parents
+75.     # functools.reduce(operator.iadd, list_of_lists) is faster than sum(list_of_lists, [])
+76.     # Loop over mro in reverse to maintain correct order of fields
+77.     return functools.reduce(
+78.         operator.iadd,
+79.         (
+80.             _get_fields(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/error_store.py.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/error_store.py
+
+<details>
+<summary>89 lines</summary>
+
+```
+1. """Utilities for storing collections of error messages.
+2. 
+3. .. warning::
+4. 
+5.     This module is treated as private API.
+6.     Users should not need to use this module directly.
+7. """
+8. 
+9. from marshmallow.exceptions import SCHEMA
+10. 
+11. 
+12. class ErrorStore:
+13.     def __init__(self):
+14.         #: Dictionary of errors stored during serialization
+15.         self.errors = {}
+16.         #: Running count of individual error messages stored
+17.         self._error_count = 0
+18. 
+19.     def store_error(self, messages, field_name=SCHEMA, index=None):
+20.         # field error  -> store/merge error messages under field name key
+21.         # schema error -> if string or list, store/merge under _schema key
+22.         #              -> if dict, store/merge with other top-level keys
+23.         messages = copy_containers(messages)
+24.         self._error_count += _count_messages(messages)
+25.         if field_name != SCHEMA or not isinstance(messages, dict):
+26.             messages = {field_name: messages}
+27.         if index is not None:
+28.             messages = {index: messages}
+29.         self.errors = merge_errors(self.errors, messages)
+30. 
+31.     @property
+32.     def error_count(self):
+33.         """Return the total number of individual error messages stored."""
+34.         return self._error_count
+35. 
+36. 
+37. def copy_containers(errors):
+38.     if isinstance(errors, list):
+39.         return [copy_containers(val) for val in errors]
+40.     if isinstance(errors, dict):
+41.         return {key: copy_containers(val) for key, val in errors.items()}
+42.     return errors
+43. 
+44. 
+45. def merge_errors(errors1, errors2):  # noqa: PLR0911
+46.     """Deeply merge two error messages.
+47. 
+48.     The format of ``errors1`` and ``errors2`` matches the ``message``
+49.     parameter of :exc:`marshmallow.exceptions.ValidationError`.
+50.     """
+51.     if not errors1:
+52.         return errors2
+53.     if not errors2:
+54.         return errors1
+55.     if isinstance(errors1, list):
+56.         if isinstance(errors2, list):
+57.             errors1.extend(errors2)
+58.             return errors1
+59.         if isinstance(errors2, dict):
+60.             errors2[SCHEMA] = merge_errors(errors1, errors2.get(SCHEMA))
+61.             return errors2
+62.         errors1.append(errors2)
+63.         return errors1
+64.     if isinstance(errors1, dict):
+65.         if isinstance(errors2, dict):
+66.             for key, val in errors2.items():
+67.                 if key in errors1:
+68.                     errors1[key] = merge_errors(errors1[key], val)
+69.                 else:
+70.                     errors1[key] = val
+71.             return errors1
+72.         errors1[SCHEMA] = merge_errors(errors1.get(SCHEMA), errors2)
+73.         return errors1
+74.     if isinstance(errors2, list):
+75.         return [errors1, *errors2]
+76.     if isinstance(errors2, dict):
+77.         errors2[SCHEMA] = merge_errors(errors1, errors2.get(SCHEMA))
+78.         return errors2
+79.     return [errors1, errors2]
+80. 
+81. 
+82. def _count_messages(messages):
+83.     """Count the number of individual error messages in a message structure."""
+84.     if isinstance(messages, list):
+85.         return sum(_count_messages(item) for item in messages)
+86.     if isinstance(messages, dict):
+87.         return sum(_count_messages(val) for val in messages.values())
+88.     return 1
+89.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/exceptions.py.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/exceptions.py
+
+<details>
+<summary>125 lines</summary>
+
+```
+1. """Exception classes for marshmallow-related errors."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import typing
+6. 
+7. # Key used for schema-level validation errors
+8. SCHEMA = "_schema"
+9. 
+10. 
+11. class MarshmallowError(Exception):
+12.     """Base class for all marshmallow-related errors."""
+13. 
+14. 
+15. class ValidationError(MarshmallowError):
+16.     """Raised when validation fails on a field or schema.
+17. 
+18.     Validators and custom fields should raise this exception.
+19. 
+20.     :param message: An error message, list of error messages, or dict of
+21.         error messages. If a dict, the keys are subitems and the values are error messages.
+22.     :param field_name: Field name to store the error on.
+23.     :param data: Raw input data.
+24.     :param valid_data: Valid (de)serialized data.
+25.     """
+26. 
+27.     def __init__(
+28.         self,
+29.         message: str | list | dict,
+30.         field_name: str = SCHEMA,
+31.         data: typing.Mapping[str, typing.Any]
+32.         | typing.Iterable[typing.Mapping[str, typing.Any]]
+33.         | None = None,
+34.         valid_data: list[typing.Any] | dict[str, typing.Any] | None = None,
+35.         **kwargs,
+36.     ):
+37.         self._raw_message = message
+38.         self.messages = [message] if isinstance(message, (str, bytes)) else message
+39.         self.field_name = field_name
+40.         self.data = data
+41.         self.valid_data = valid_data
+42.         self.kwargs = kwargs
+43.         super().__init__(message)
+44. 
+45.     def normalized_messages(self):
+46.         # When field_name is SCHEMA and messages are already in a structured
+47.         # format (dict or list), return them directly without wrapping
+48.         if self.field_name == SCHEMA and isinstance(self.messages, (dict, list)):
+49.             return self.messages
+50.         return {self.field_name: self.messages}
+51. 
+52.     @property
+53.     def messages_dict(self) -> dict[str, typing.Any]:
+54.         if not isinstance(self.messages, dict):
+55.             raise TypeError(
+56.                 "cannot access 'messages_dict' when 'messages' is of type "
+57.                 + type(self.messages).__name__
+58.             )
+59.         return self.messages
+60. 
+61.     def flatten(self) -> list[tuple[str, str]]:
+62.         """Return a flat list of ``(field_path, message)`` tuples.
+63. 
+64.         Recursively walks the error message structure and returns all
+65.         individual error messages with their associated field paths.
+66. 
+67.         Example::
+68. 
+69.             >>> err = ValidationError({"name": ["too short"], "addr": {"street": ["required"]}})
+70.             >>> err.flatten()
+71.             [('name', 'too short'), ('addr.street', 'required')]
+72.         """
+73.         messages = self.normalized_messages()
+74.         return _flatten_messages(messages)
+75. 
+76.     @property
+77.     def error_count(self) -> int:
+78.         """Return the total number of individual error messages."""
+79.         return len(self.flatten())
+80. 
+81.     def contains_field(self, field_name: str) -> bool:
+82.         """Check if the given field name has any errors.
+83. 
+84.         :param field_name: The field name to check.
+85.         :return: True if the field has errors, False otherwise.
+86.         """
+87.         messages = self.normalized_messages()
+88.         if isinstance(messages, dict):
+89.             return field_name in messages
+90.         return False
+91. 
+92. 
+93. class RegistryError(NameError):
+94.     """Raised when an invalid operation is performed on the serializer
+95.     class registry.
+96.     """
+97. 
+98. 
+99. class StringNotCollectionError(MarshmallowError, TypeError):
+100.     """Raised when a string is passed when a list of strings is expected."""
+101. 
+102. 
+103. class _FieldInstanceResolutionError(MarshmallowError, TypeError):
+104.     """Raised when an argument is passed to a field class that cannot be resolved to a Field instance."""
+105. 
+106. 
+107. def _flatten_messages(messages, prefix="") -> list[tuple[str, str]]:
+108.     """Recursively flatten a nested error message structure into
+109.     ``(field_path, message)`` pairs.
+110.     """
+111.     result = []
+112.     if isinstance(messages, dict):
+113.         for key, value in messages.items():
+114.             new_prefix = f"{prefix}.{key}" if prefix else str(key)
+115.             result.extend(_flatten_messages(value, new_prefix))
+116.     elif isinstance(messages, list):
+117.         for item in messages:
+118.             if isinstance(item, (dict, list)):
+119.                 result.extend(_flatten_messages(item, prefix))
+120.             else:
+121.                 result.append((prefix, str(item)))
+122.     else:
+123.         result.append((prefix, str(messages)))
+124.     return result
+125.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+Now let me look at how schema-level errors from hooks are handled in the schema:
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py**
+
+"normalized_messages|_invoke_hook|_run_hook|pre_load|post_load" (/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py)
+
+```
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py:838:            return typing.cast("dict[str, list[str]]", exc.normalized_messages())
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py:865:        :param postprocess: Whether to run post_load methods..
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py:886:                errors = err.normalized_messages()
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py:939:                    errors = err.normalized_messages()
+```
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/schema.py (lines 830-950)
+
+<details>
+<summary>121 lines</summary>
+
+```
+830.             any fields declared. Propagates down to ``Nested`` fields as well. If
+831.             its value is an iterable, only missing fields listed in that iterable
+832.             will be ignored. Use dot delimiters to specify nested fields.
+833.         :return: A dictionary of validation errors.
+834.         """
+835.         try:
+836.             self._do_load(data, many=many, partial=partial, postprocess=False)
+837.         except ValidationError as exc:
+838.             return typing.cast("dict[str, list[str]]", exc.normalized_messages())
+839.         return {}
+840. 
+841.     ##### Private Helpers #####
+842. 
+843.     def _do_load(
+844.         self,
+845.         data: (Mapping[str, typing.Any] | Sequence[Mapping[str, typing.Any]]),
+846.         *,
+847.         many: bool | None = None,
+848.         partial: bool | types.StrSequenceOrSet | None = None,
+849.         unknown: types.UnknownOption | None = None,
+850.         postprocess: bool = True,
+851.     ):
+852.         """Deserialize `data`, returning the deserialized result.
+853.         This method is private API.
+854. 
+855.         :param data: The data to deserialize.
+856.         :param many: Whether to deserialize `data` as a collection. If `None`, the
+857.             value for `self.many` is used.
+858.         :param partial: Whether to validate required fields. If its
+859.             value is an iterable, only fields listed in that iterable will be
+860.             ignored will be allowed missing. If `True`, all fields will be allowed missing.
+861.             If `None`, the value for `self.partial` is used.
+862.         :param unknown: Whether to exclude, include, or raise an error for unknown
+863.             fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.
+864.             If `None`, the value for `self.unknown` is used.
+865.         :param postprocess: Whether to run post_load methods..
+866.         :return: Deserialized data
+867.         """
+868.         error_store = ErrorStore()
+869.         errors: dict[str, list[str]] = {}
+870.         many = self.many if many is None else bool(many)
+871.         unknown = self.unknown if unknown is None else unknown
+872.         if partial is None:
+873.             partial = self.partial
+874.         # Run preprocessors
+875.         if self._hooks[PRE_LOAD]:
+876.             try:
+877.                 processed_data = self._invoke_load_processors(
+878.                     PRE_LOAD,
+879.                     data,
+880.                     many=many,
+881.                     original_data=data,
+882.                     partial=partial,
+883.                     unknown=unknown,
+884.                 )
+885.             except ValidationError as err:
+886.                 errors = err.normalized_messages()
+887.                 result: list | dict | None = None
+888.         else:
+889.             processed_data = data
+890.         if not errors:
+891.             # Deserialize data
+892.             result = self._deserialize(
+893.                 processed_data,
+894.                 error_store=error_store,
+895.                 many=many,
+896.                 partial=partial,
+897.                 unknown=unknown,
+898.             )
+899.             # Run field-level validation
+900.             self._invoke_field_validators(
+901.                 error_store=error_store, data=result, many=many
+902.             )
+903.             # Run schema-level validation
+904.             if self._hooks[VALIDATES_SCHEMA]:
+905.                 field_errors = bool(error_store.errors)
+906.                 self._invoke_schema_validators(
+907.                     error_store=error_store,
+908.                     pass_collection=True,
+909.                     data=result,
+910.                     original_data=data,
+911.                     many=many,
+912.                     partial=partial,
+913.                     unknown=unknown,
+914.                     field_errors=field_errors,
+915.                 )
+916.                 self._invoke_schema_validators(
+917.                     error_store=error_store,
+918.                     pass_collection=False,
+919.                     data=result,
+920.                     original_data=data,
+921.                     many=many,
+922.                     partial=partial,
+923.                     unknown=unknown,
+924.                     field_errors=field_errors,
+925.                 )
+926.             errors = error_store.errors
+927.             # Run post processors
+928.             if not errors and postprocess and self._hooks[POST_LOAD]:
+929.                 try:
+930.                     result = self._invoke_load_processors(
+931.                         POST_LOAD,
+932.                         result,
+933.                         many=many,
+934.                         original_data=data,
+935.                         partial=partial,
+936.                         unknown=unknown,
+937.                     )
+938.                 except ValidationError as err:
+939.                     errors = err.normalized_messages()
+940.         if errors:
+941.             exc = ValidationError(errors, data=data, valid_data=result)
+942.             self.handle_error(exc, data, many=many, partial=partial)
+943.             raise exc
+944. 
+945.         return result
+946. 
+947.     def _normalize_nested_options(self) -> None:
+948.         """Apply then flatten nested schema options.
+949.         This method is private API.
+950.         """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### 💬 Copilot
+
+I can see the bug. In `exceptions.py`, the `normalized_messages()` method incorrectly returns a bare list when `field_name == SCHEMA` and messages are a list. It should only bypass wrapping for dicts (which are already field-keyed).
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/exceptions.py.**
+
+/tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/exceptions.py
+
+```
+File /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo/src/marshmallow/exceptions.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### 💬 Copilot
+
+Now let me run the specified test:
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Run the specified test**
+
+$ docker exec bugbash-f026d3d2 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::test_decorator_error_handling -xvs"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_decorators.py::test_decorator_error_handling PASSED
+
+============================== 1 passed in 0.13s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+The test passes. Let me also run a broader test suite to make sure nothing else broke:
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-f026d3d2 bash -c "cd /repo && python3 -m pytest tests/ -x --timeout=120 -q 2>&1 | tail -20"
+
+```
+ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+__main__.py: error: unrecognized arguments: --timeout=120
+  inifile: /repo/pyproject.toml
+  rootdir: /repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-f026d3d2 bash -c "cd /repo && python3 -m pytest tests/ -x -q 2>&1 | tail -20"
+
+<details>
+<summary>19 lines</summary>
+
+```
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+1178 passed in 2.38s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### 💬 Copilot
+
+All 1178 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-opus-4.6_hitk86vi/repo && git diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/src/marshmallow/exceptions.py b/src/marshmallow/exceptions.py
+index 658ef49..38ec9ee 100644
+--- a/src/marshmallow/exceptions.py
++++ b/src/marshmallow/exceptions.py
+@@ -44,8 +44,8 @@ class ValidationError(MarshmallowError):
+ 
+     def normalized_messages(self):
+         # When field_name is SCHEMA and messages are already in a structured
+-        # format (dict or list), return them directly without wrapping
+-        if self.field_name == SCHEMA and isinstance(self.messages, (dict, list)):
++        # dict format, return them directly without wrapping
++        if self.field_name == SCHEMA and isinstance(self.messages, dict):
+             return self.messages
+         return {self.field_name: self.messages}
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### 💬 Copilot
+
+**Fix:** The bug was in `normalized_messages()` in `exceptions.py`. It was returning bare lists when `field_name == SCHEMA`, but lists (like `["This input is blocked"]`) should be wrapped as `{"_schema": [...]}`. Only dicts should bypass wrapping since they're already field-keyed. Changed `isinstance(self.messages, (dict, list))` to `isinstance(self.messages, dict)`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
