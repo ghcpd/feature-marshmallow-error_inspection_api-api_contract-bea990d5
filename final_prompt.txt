@@ -1,0 +1,73 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-sonnet-4.6_1xkwxgft/repo  (read & edit files here)
+- Docker container: bugbash-f751ba2e  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Schema-level errors from pre_load / post_load hooks come back as a list instead of a dict
+
+After upgrading marshmallow to the latest version, my application's error handling is completely broken for schema-level validation.
+
+I have several schemas that use `@pre_load` and `@post_load` hooks to do some extra checks before and after loading data. When one of those hooks raises a `ValidationError` with a simple string message, I used to get back a nice dictionary like `{"_schema": ["my error"]}` when I caught the error. Now I'm just getting a bare list like `["my error"]`.
+
+This is causing crashes all over the place because my error-rendering code iterates over `err.messages.items()` to display field-by-field errors to the user. Since `.messages` is now a list instead of a dict, calling `.items()` on it throws an `AttributeError`.
+
+Here's roughly what I'm doing:
+
+```python
+from marshmallow import Schema, fields, pre_load, ValidationError
+
+class MySchema(Schema):
+    name = fields.Str(required=True)
+
+    @pre_load
+    def check_input(self, data, **kwargs):
+        if data.get("blocked"):
+            raise ValidationError("This input is blocked")
+        return data
+
+schema = MySchema()
+try:
+    schema.load({"blocked": True, "name": "test"})
+except ValidationError as err:
+    print(type(err.messages))  # used to be <class 'dict'>, now <class 'list'>
+    print(err.messages)        # used to be {'_schema': ['This input is blocked']}
+                               # now it's just ['This input is blocked']
+```
+
+The `validate()` method also seems affected — it used to return a dict but now returns a list in the same scenario.
+
+I've tried downgrading Python from 3.12 to 3.11 thinking it might be a compatibility thing, but the problem persists. Could this be related to some dependency update or maybe a change in how errors get serialized internally? My project pins marshmallow and I only updated it, nothing else changed.
+
+This is blocking our deployment because our API error responses all assume validation errors are dicts and we render them as JSON objects to the client. Getting a list instead causes our response formatting to break.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f751ba2e bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-sonnet-4.6_1xkwxgft/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f751ba2e bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::test_decorator_error_handling -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-sonnet-4.6_1xkwxgft/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-sonnet-4.6_1xkwxgft/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f751ba2e bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::test_decorator_error_handling -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-error_inspection_api-api_contract-bea990d5_claude-sonnet-4.6_1xkwxgft/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
